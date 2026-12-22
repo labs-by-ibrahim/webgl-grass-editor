@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="shortcut icon" href="/shared/favicon.ico" type="image/x-icon" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/scss/index.scss" />
+    <meta name="author" content="Ibrahim Raimi" />
+    <meta
+      name="description"
+      content="Interactive WebGL grass and botanical flower letter editor with dappled komorebi canopy shadows."
+    />
+    <title>WebGL Grass Editor — Lab</title>
+  </head>
+  <body class="loading">
+    <nav class="nav" aria-label="Site navigation" hidden>
+      <div class="nav__group">
+        <div class="nav__name" nav-anim>
+          Ibrahim <br />
+          Raimi
+        </div>
+
+        <div class="nav__desc" nav-anim>
+          WebGL Grass Editor
+          <br />
+          <a
+            href="https://github.com/ibrahimraimi"
+            class="link link--metis"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="studio">
+      <section class="meadow-stage" aria-label="Interactive WebGL grass canvas">
+        <canvas
+          id="meadow-canvas"
+          class="meadow-canvas"
+          aria-label="Swaying grass meadow — draw to cut grass or plant flowers"
+        ></canvas>
+      </section>
+
+      <section class="editor-controls" aria-label="Garden editor controls">
+        <div class="word-field">
+          <input
+            id="garden-word-input"
+            class="word-field__input"
+            type="text"
+            maxlength="32"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Write your word"
+            aria-label="Write your word"
+          />
+        </div>
+
+        <div class="toolbar" role="toolbar" aria-label="Drawing tools">
+          <div class="toolbar__modes" role="group" aria-label="Brush mode">
+            <button
+              id="tool-cut"
+              class="control-btn is-active"
+              type="button"
+              aria-pressed="true"
+            >
+              Cut grass
+            </button>
+            <button
+              id="tool-flowers"
+              class="control-btn"
+              type="button"
+              aria-pressed="false"
+            >
+              Flowers
+            </button>
+          </div>
+
+          <div
+            id="flower-palette"
+            class="toolbar__palette"
+            role="group"
+            aria-label="Flower variety"
+            aria-hidden="true"
+            inert
+          >
+            <div class="toolbar__palette-inner"></div>
+          </div>
+        </div>
+
+        <div class="actions" role="group" aria-label="Garden actions">
+          <button id="action-undo" class="control-btn" type="button" disabled>
+            Undo drawing
+          </button>
+          <button id="action-clear" class="control-btn" type="button" disabled>
+            Clear field
+          </button>
+          <button id="action-save" class="control-btn" type="button">
+            Save picture
+          </button>
+          <button
+            id="action-share"
+            class="control-btn control-btn--primary"
+            type="button"
+          >
+            Share with a friend
+          </button>
+        </div>
+
+        <p id="editor-hint" class="editor-hint" role="status" aria-live="polite">
+          Type or draw, then send the link.
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/js/index.js"></script>
+  </body>
+</html>

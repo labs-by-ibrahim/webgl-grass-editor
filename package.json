@@ -1,0 +1,24 @@
+{
+  "name": "webgl-grass-editor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/normalize-wheel": "^1.0.4",
+    "normalize-wheel": "^1.0.1",
+    "vite": "^8.0.12",
+    "vite-plugin-glsl": "^1.6.0"
+  },
+  "dependencies": {
+    "gsap": "^3.15.0",
+    "imagesloaded": "^5.0.0",
+    "ogl": "^1.0.11",
+    "sass": "^1.99.0"
+  }
+}
