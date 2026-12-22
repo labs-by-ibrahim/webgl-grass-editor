@@ -2,15 +2,47 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="shortcut icon" href="/shared/favicon.ico" type="image/x-icon" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="/src/scss/index.scss" />
-    <meta name="author" content="Ibrahim Raimi" />
+    <title>WebGL Grass Editor — Lab</title>
     <meta
       name="description"
-      content="Interactive WebGL grass and botanical flower letter editor with dappled komorebi canopy shadows."
+      content="Carve words, draw paths, or plant procedural flowers in an interactive WebGL grass meadow with animated butterflies and dappled komorebi shadows."
     />
-    <title>WebGL Grass Editor — Lab</title>
+    <meta name="author" content="Ibrahim Raimi" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="WebGL Grass Editor" />
+    <meta property="og:title" content="WebGL Grass Editor — Lab" />
+    <meta
+      property="og:description"
+      content="Carve words, draw paths, or plant procedural flowers in an interactive WebGL grass meadow with animated butterflies and dappled komorebi shadows."
+    />
+    <meta property="og:image" content="/shared/opengraph-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="2560" />
+    <meta property="og:image:height" content="1322" />
+    <meta
+      property="og:image:alt"
+      content="Interactive WebGL grass meadow with dappled tree-canopy shadows and butterflies"
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@ibrahimraimi_" />
+    <meta name="twitter:title" content="WebGL Grass Editor — Lab" />
+    <meta
+      name="twitter:description"
+      content="Carve words, draw paths, or plant procedural flowers in an interactive WebGL grass meadow with animated butterflies and dappled komorebi shadows."
+    />
+    <meta name="twitter:image" content="/shared/opengraph-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Interactive WebGL grass meadow with dappled tree-canopy shadows and butterflies"
+    />
+
+    <link rel="shortcut icon" href="/shared/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="/src/scss/index.scss" />
   </head>
   <body class="loading">
     <nav class="nav" aria-label="Site navigation" hidden>
@@ -91,9 +123,9 @@
         </div>
 
         <div class="actions" role="group" aria-label="Garden actions">
-          <!-- <button id="action-undo" class="control-btn" type="button" disabled>
-            Undo drawing
-          </button> -->
+          <button id="action-undo" class="control-btn" type="button" disabled>
+            <!-- Undo drawing -->
+          </button>
           <button id="action-clear" class="control-btn" type="button" disabled>
             Clear field
           </button>
