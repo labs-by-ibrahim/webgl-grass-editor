@@ -1,6 +1,6 @@
 @use "../utils/" as *;
 
-$font-editorial: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+$font-editorial: "Pacifico", cursive;
 
 .studio {
   min-height: 100dvh;
@@ -52,10 +52,23 @@ $font-editorial: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino
   width: min(88vw, 430px);
   border-bottom: 1px solid rgba(0, 0, 0, 0.11);
   padding-bottom: 0.52rem;
-  transition: border-color 0.25s ease;
 
-  &:focus-within {
-    border-bottom-color: rgba(0, 0, 0, 0.32);
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1.5px;
+    background: #141413;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.45s $ease-out-expo;
+    pointer-events: none;
+  }
+
+  &:focus-within::after {
+    transform: scaleX(1);
   }
 }
 
@@ -65,10 +78,10 @@ $font-editorial: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino
   padding: 0;
   background: transparent;
   font-family: $font-editorial;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 400;
-  line-height: 1.3;
-  letter-spacing: 0.005em;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
   text-align: center;
   color: #141413;
   caret-color: #141413;
@@ -157,6 +170,7 @@ $font-editorial: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .word-field::after,
   .toolbar__palette,
   .toolbar__palette-inner,
   .toolbar__species-btn {
@@ -178,12 +192,12 @@ $font-editorial: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino
   display: inline-flex;
   align-items: center;
   font-family: $font-editorial;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.55;
   color: #9b9d97;
   cursor: pointer;
-  padding: 0 0 3px;
+  padding: 0 0 4px;
   border-bottom: 1.5px solid transparent;
   transition: color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 
