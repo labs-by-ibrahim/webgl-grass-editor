@@ -15,6 +15,10 @@ in float vSeed;
 in float vSun;
 in float vBloom;
 
+uniform vec3 uSunTint;
+uniform vec3 uShadowTint;
+uniform vec2 uFlowerLightRange;
+
 out vec4 fragColor;
 
 float hash1(float n) {
@@ -332,11 +336,15 @@ void main() {
     blossom = shadeForgetMeNot(p, vSeed);
   }
 
-  float lightFactor = mix(0.62, 1.08, vSun);
-  vec3 tintShadow = mix(vec3(0.86, 0.93, 0.97), vec3(1.04, 1.01, 0.96), vSun);
-  blossom.rgb *= lightFactor * tintShadow;
+  float lightFactor = mix(uFlowerLightRange.x, uFlowerLightRange.y, vSun);
+  vec3 moodTint = mix(
+    mix(vec3(0.86, 0.93, 0.97), uShadowTint, 0.55),
+    mix(vec3(1.04, 1.01, 0.96), uSunTint, 0.55),
+    vSun
+  );
+  blossom.rgb *= lightFactor * moodTint;
 
-  vec3 shadowColor = vec3(0.04, 0.13, 0.04);
+  vec3 shadowColor = vec3(0.04, 0.13, 0.04) * uShadowTint;
   float finalAlpha = max(blossom.a, shadowMask * (1.0 - blossom.a));
   vec3 finalColor = mix(shadowColor, blossom.rgb, blossom.a);
 

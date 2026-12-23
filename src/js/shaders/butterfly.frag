@@ -13,6 +13,10 @@ in float vBank;
 in float vIsShadow;
 in float vSun;
 
+uniform vec3 uSunTint;
+uniform vec3 uShadowTint;
+uniform float uButterflyAlpha;
+
 out vec4 fragColor;
 
 float sampleWingShape(vec2 p, float foldScale, int speciesId) {
@@ -158,15 +162,22 @@ void main() {
   float bodyDist = length(vec2(bodyX / max(0.35, bodyTaper), bodyY)) - 1.0;
 
   if (vIsShadow > 0.5) {
+    if (uButterflyAlpha <= 0.01) {
+      discard;
+    }
     float blur = mix(0.10, 0.34, vAltitude);
     float shadowShape = min(wingSdf, bodyDist);
     float shadowMask = smoothstep(blur, -0.10, shadowShape);
-    float opacity = mix(0.36, 0.12, vAltitude) * shadowMask;
+    float opacity = mix(0.36, 0.12, vAltitude) * shadowMask * uButterflyAlpha;
     if (opacity < 0.01) {
       discard;
     }
-    fragColor = vec4(vec3(0.04, 0.11, 0.04), opacity);
+    fragColor = vec4(vec3(0.04, 0.11, 0.04) * uShadowTint, opacity);
     return;
+  }
+
+  if (uButterflyAlpha <= 0.01) {
+    discard;
   }
 
   float wingMask = smoothstep(0.04, -0.04, wingSdf);
@@ -200,10 +211,15 @@ void main() {
   }
 
   float sunLight = mix(0.68, 1.12, vSun);
-  wingColor *= sunLight;
+  vec3 moodTint = mix(
+    mix(vec3(1.0), uShadowTint, 0.45),
+    mix(vec3(1.0), uSunTint, 0.45),
+    vSun
+  );
+  wingColor *= sunLight * moodTint;
 
-  vec3 bodyColor = vec3(0.08, 0.09, 0.12) * mix(0.85, 1.15, vSun);
+  vec3 bodyColor = vec3(0.08, 0.09, 0.12) * mix(0.85, 1.15, vSun) * moodTint;
   vec3 finalColor = mix(wingColor, bodyColor, max(bodyMask, antMask));
 
-  fragColor = vec4(finalColor, totalAlpha);
+  fragColor = vec4(finalColor, totalAlpha * uButterflyAlpha);
 }

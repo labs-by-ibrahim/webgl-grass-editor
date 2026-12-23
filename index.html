@@ -102,8 +102,8 @@
           />
         </div>
 
-        <div class="toolbar" role="toolbar" aria-label="Drawing tools">
-          <div class="toolbar__modes" role="group" aria-label="Brush mode">
+        <div class="toolbar" role="toolbar" aria-label="Garden tools">
+          <div class="toolbar__modes" role="group" aria-label="Tool categories">
             <button
               id="tool-cut"
               class="control-btn is-active"
@@ -120,53 +120,97 @@
             >
               Flowers
             </button>
+            <button
+              id="tool-atmosphere"
+              class="control-btn"
+              type="button"
+              aria-expanded="false"
+              aria-controls="atmosphere-drawer"
+            >
+              Atmosphere
+            </button>
+            <button
+              id="tool-actions"
+              class="control-btn"
+              type="button"
+              aria-expanded="false"
+              aria-controls="actions-drawer"
+            >
+              Actions
+            </button>
           </div>
 
           <div
             id="flower-palette"
-            class="toolbar__palette"
+            class="toolbar__drawer"
             role="group"
             aria-label="Flower variety"
             aria-hidden="true"
             inert
           >
-            <div class="toolbar__palette-inner"></div>
+            <div class="toolbar__drawer-inner toolbar__palette-inner"></div>
           </div>
-        </div>
 
-        <div class="actions" role="group" aria-label="Garden actions">
-          <button id="action-undo" class="control-btn" type="button" disabled>
-            <!-- Undo drawing -->
-          </button>
-          <button id="action-clear" class="control-btn" type="button" disabled>
-            Clear field
-          </button>
-          <button
-            id="action-rain"
-            class="control-btn"
-            type="button"
-            aria-pressed="false"
+          <div
+            id="atmosphere-drawer"
+            class="toolbar__drawer"
+            role="group"
+            aria-label="Time of day light mood"
+            aria-hidden="true"
+            inert
           >
-            Rain
-          </button>
-          <button
-            id="action-sound"
-            class="control-btn"
-            type="button"
-            aria-pressed="false"
+            <div class="toolbar__drawer-inner toolbar__atmosphere-inner"></div>
+          </div>
+
+          <div
+            id="actions-drawer"
+            class="toolbar__drawer"
+            role="group"
+            aria-label="Garden actions"
+            aria-hidden="true"
+            inert
           >
-            Sound
-          </button>
-          <button id="action-save" class="control-btn" type="button">
-            Save picture
-          </button>
-          <button
-            id="action-share"
-            class="control-btn control-btn--primary"
-            type="button"
-          >
-            Share with a friend
-          </button>
+            <div class="toolbar__drawer-inner toolbar__actions-inner">
+              <button
+                id="action-clear"
+                class="control-btn toolbar__drawer-btn"
+                type="button"
+                disabled
+              >
+                Clear field
+              </button>
+              <button
+                id="action-rain"
+                class="control-btn toolbar__drawer-btn"
+                type="button"
+                aria-pressed="false"
+              >
+                Rain
+              </button>
+              <button
+                id="action-sound"
+                class="control-btn toolbar__drawer-btn"
+                type="button"
+                aria-pressed="false"
+              >
+                Sound
+              </button>
+              <button
+                id="action-save"
+                class="control-btn toolbar__drawer-btn"
+                type="button"
+              >
+                Save picture
+              </button>
+              <button
+                id="action-share"
+                class="control-btn control-btn--primary toolbar__drawer-btn"
+                type="button"
+              >
+                Share with a friend
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- <p id="editor-hint" class="editor-hint" role="status" aria-live="polite">

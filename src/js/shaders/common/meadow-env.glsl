@@ -1,3 +1,6 @@
+uniform vec2 uCanopyAngle;
+uniform float uCanopyStretch;
+
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -33,11 +36,19 @@ float sampleCanopyLight(vec2 uv, float time) {
   vec2 driftA = vec2(time * 0.022, -time * 0.015);
   vec2 driftB = vec2(-time * 0.018, time * 0.012);
 
-  float canopyBias = smoothstep(-0.22, 1.15, uv.x * 0.62 + uv.y * 0.72 - 0.14);
+  vec2 centered = uv - 0.5;
+  vec2 dir = normalize(uCanopyAngle + vec2(0.0001));
+  vec2 perp = vec2(-dir.y, dir.x);
+  vec2 stretchedUv =
+    0.5 +
+    dir * (dot(centered, dir) / max(0.5, uCanopyStretch)) +
+    perp * dot(centered, perp);
 
-  float largeBranches = fbm(uv * vec2(3.1, 2.7) + driftA);
-  float leafClusters = fbm(uv * vec2(6.8, 5.9) + driftB + vec2(4.2, 1.8));
-  float sunFlecks = valueNoise(uv * vec2(12.5, 10.8) + driftA * 1.9);
+  float canopyBias = smoothstep(-0.22, 1.15, dot(uv - 0.5, uCanopyAngle) + 0.52);
+
+  float largeBranches = fbm(stretchedUv * vec2(3.1, 2.7) + driftA);
+  float leafClusters = fbm(stretchedUv * vec2(6.8, 5.9) + driftB + vec2(4.2, 1.8));
+  float sunFlecks = valueNoise(stretchedUv * vec2(12.5, 10.8) + driftA * 1.9);
 
   float canopyDensity = largeBranches * 0.58 + leafClusters * 0.32 + canopyBias * 0.48;
   float sunMask = 1.0 - smoothstep(0.56, 0.94, canopyDensity);

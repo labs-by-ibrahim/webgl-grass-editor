@@ -4,6 +4,10 @@ import {
   SHARE_LIMITS,
   TOOLS,
 } from "@/js/config/garden-config.js";
+import {
+  DEFAULT_LIGHT_MOOD,
+  isValidLightMood,
+} from "@/js/config/light-moods.js";
 import { clamp } from "@/js/utils/math.js";
 
 function sanitizeText(rawText) {
@@ -33,6 +37,7 @@ export function createGardenState() {
     textSpecies: "white",
     activeTool: TOOLS.CUT,
     activeSpecies: "white",
+    lightMood: DEFAULT_LIGHT_MOOD,
     strokes: [],
     activeStroke: null,
   };
@@ -53,6 +58,7 @@ export function createGardenState() {
       textSpecies: state.textSpecies,
       activeTool: state.activeTool,
       activeSpecies: state.activeSpecies,
+      lightMood: state.lightMood,
       strokes: state.strokes,
       activeStroke: state.activeStroke,
       canUndo: state.strokes.length > 0,
@@ -91,6 +97,14 @@ export function createGardenState() {
       textSpecies: shouldUpdateTextSpecies ? speciesKey : state.textSpecies,
     };
     emit(shouldUpdateTextSpecies && state.text.trim() ? "text" : "species");
+  }
+
+  function setLightMood(moodKey) {
+    if (!isValidLightMood(moodKey) || state.lightMood === moodKey) {
+      return;
+    }
+    state = { ...state, lightMood: moodKey };
+    emit("mood");
   }
 
   function setText(rawText) {
@@ -249,6 +263,9 @@ export function createGardenState() {
       textSpecies: payload.textSpecies,
       activeTool: payload.textStyle,
       activeSpecies: payload.textSpecies,
+      lightMood: isValidLightMood(payload.lightMood)
+        ? payload.lightMood
+        : DEFAULT_LIGHT_MOOD,
       strokes: restoredStrokes,
       activeStroke: null,
     };
@@ -260,6 +277,7 @@ export function createGardenState() {
     subscribe,
     setTool,
     setSpecies,
+    setLightMood,
     setText,
     setTextStyle,
     startStroke,

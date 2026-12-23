@@ -1,14 +1,16 @@
-import { Mesh, Program, Renderer, Texture, Transform, Vec2 } from "ogl";
+import { Mesh, Program, Renderer, Texture, Transform, Vec2, Vec3 } from "ogl";
 import {
   MEADOW_CONFIG,
   TOOLS,
   resolveSpeciesId,
 } from "@/js/config/garden-config.js";
+import { createMoodBlender } from "@/js/config/light-moods.js";
 import { createGroundGeometry } from "@/js/meadow/ground-geometry.js";
 import { createGrassGeometry } from "@/js/meadow/grass-geometry.js";
 import { createFlowerPool } from "@/js/meadow/flower-geometry.js";
 import { createPetalPool } from "@/js/meadow/petal-geometry.js";
 import { createButterflyPool } from "@/js/meadow/butterfly-system.js";
+import { createFireflyPool } from "@/js/meadow/firefly-system.js";
 import { createRainPool } from "@/js/meadow/rain-system.js";
 import { createMaskManager } from "@/js/meadow/mask-canvas.js";
 import { clamp, lerp } from "@/js/utils/math.js";
@@ -23,6 +25,8 @@ import petalVert from "@/js/shaders/petal.vert";
 import petalFrag from "@/js/shaders/petal.frag";
 import butterflyVert from "@/js/shaders/butterfly.vert";
 import butterflyFrag from "@/js/shaders/butterfly.frag";
+import fireflyVert from "@/js/shaders/firefly.vert";
+import fireflyFrag from "@/js/shaders/firefly.frag";
 import rainVert from "@/js/shaders/rain.vert";
 import rainFrag from "@/js/shaders/rain.frag";
 
@@ -90,6 +94,8 @@ export class MeadowScene {
     this.lastNotifiedRaining = false;
 
     this.rainPool = createRainPool(this.gl);
+    this.moodBlender = createMoodBlender(this.gardenState.getSnapshot().lightMood);
+    const initialMood = this.moodBlender.getValues();
 
     this.sharedUniforms = {
       uTime: { value: 0 },
@@ -106,6 +112,17 @@ export class MeadowScene {
       uWetness: { value: 0 },
       uRainIntensity: { value: 0 },
       uRainImpacts: { value: this.rainPool.impacts },
+      uCanopyAngle: { value: new Vec2(...initialMood.canopyAngle) },
+      uCanopyStretch: { value: initialMood.canopyStretch },
+      uSunTint: { value: new Vec3(...initialMood.sunTint) },
+      uShadowTint: { value: new Vec3(...initialMood.shadowTint) },
+      uSheenColor: { value: new Vec3(...initialMood.sheenColor) },
+      uSheenGain: { value: initialMood.sheenGain },
+      uDewStrength: { value: initialMood.dewStrength },
+      uButterflyAlpha: { value: initialMood.butterflyAlpha },
+      uFlowerLightRange: {
+        value: new Vec2(initialMood.flowerLightMin, initialMood.flowerLightMax),
+      },
     };
 
     this.buildLayers();
@@ -193,6 +210,20 @@ export class MeadowScene {
     });
     this.butterflyMesh.setParent(this.scene);
 
+    this.fireflyPool = createFireflyPool(gl);
+    const fireflyProgram = createAlphaProgram(gl, {
+      vertex: fireflyVert,
+      fragment: fireflyFrag,
+      uniforms: this.sharedUniforms,
+    });
+    this.fireflyMesh = new Mesh(gl, {
+      geometry: this.fireflyPool.geometry,
+      program: fireflyProgram,
+      frustumCulled: false,
+      renderOrder: 5,
+    });
+    this.fireflyMesh.setParent(this.scene);
+
     const rainProgram = createAlphaProgram(gl, {
       vertex: rainVert,
       fragment: rainFrag,
@@ -202,7 +233,7 @@ export class MeadowScene {
       geometry: this.rainPool.geometry,
       program: rainProgram,
       frustumCulled: false,
-      renderOrder: 5,
+      renderOrder: 6,
     });
     this.rainMesh.setParent(this.scene);
   }
@@ -386,7 +417,37 @@ export class MeadowScene {
     }
   }
 
+  applyMoodUniforms(mood) {
+    this.sharedUniforms.uCanopyAngle.value.set(mood.canopyAngle[0], mood.canopyAngle[1]);
+    this.sharedUniforms.uCanopyStretch.value = mood.canopyStretch;
+    this.sharedUniforms.uSunTint.value.set(mood.sunTint[0], mood.sunTint[1], mood.sunTint[2]);
+    this.sharedUniforms.uShadowTint.value.set(
+      mood.shadowTint[0],
+      mood.shadowTint[1],
+      mood.shadowTint[2]
+    );
+    this.sharedUniforms.uSheenColor.value.set(
+      mood.sheenColor[0],
+      mood.sheenColor[1],
+      mood.sheenColor[2]
+    );
+    this.sharedUniforms.uSheenGain.value = mood.sheenGain;
+    this.sharedUniforms.uDewStrength.value = mood.dewStrength;
+    this.sharedUniforms.uButterflyAlpha.value = mood.butterflyAlpha;
+    this.sharedUniforms.uFlowerLightRange.value.set(
+      mood.flowerLightMin,
+      mood.flowerLightMax
+    );
+  }
+
   syncFromState(snapshot, reason) {
+    if (reason === "init" || reason === "restore") {
+      this.moodBlender.snapToMood(snapshot.lightMood);
+      this.applyMoodUniforms(this.moodBlender.getValues());
+    } else if (reason === "mood") {
+      this.moodBlender.setTargetMood(snapshot.lightMood);
+    }
+
     if (reason === "stroke-start" || reason === "text" || reason === "restore") {
       this.rainPool.resetCutScale();
       this.sharedUniforms.uCutScale.value = 1;
@@ -494,6 +555,9 @@ export class MeadowScene {
     this.sharedUniforms.uTime.value = this.elapsedTime;
     this.sharedUniforms.uPointerActive.value = this.pointerActive;
 
+    const moodValues = this.moodBlender.update(dt);
+    this.applyMoodUniforms(moodValues);
+
     const snapshot = this.gardenState.getSnapshot();
     const rainStep = this.rainPool.update(dt, this.elapsedTime, {
       hasCutGrass: snapshot.hasCutGrass,
@@ -527,11 +591,19 @@ export class MeadowScene {
       });
     }
 
-    this.butterflyPool.update(dt, this.elapsedTime, {
+    if (moodValues.butterflyAlpha > 0.01) {
+      this.butterflyPool.update(dt, this.elapsedTime, {
+        pointerX: this.pointerSmooth.x,
+        pointerY: this.pointerSmooth.y,
+        pointerActive: this.pointerActive,
+        flowers: activeFlowers,
+      });
+    }
+
+    this.fireflyPool.update(dt, moodValues.fireflyIntensity, {
       pointerX: this.pointerSmooth.x,
       pointerY: this.pointerSmooth.y,
       pointerActive: this.pointerActive,
-      flowers: activeFlowers,
     });
 
     this.petalPool.uploadIfDirty();

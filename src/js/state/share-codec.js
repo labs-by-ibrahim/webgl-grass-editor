@@ -3,6 +3,10 @@ import {
   SHARE_LIMITS,
   TOOLS,
 } from "@/js/config/garden-config.js";
+import {
+  DEFAULT_LIGHT_MOOD,
+  isValidLightMood,
+} from "@/js/config/light-moods.js";
 import { clamp } from "@/js/utils/math.js";
 
 function toBase64Url(bytes) {
@@ -85,6 +89,9 @@ export function encodeGardenToHash(snapshot) {
     m: snapshot.text.slice(0, SHARE_LIMITS.maxTextLength),
     ms: snapshot.textStyle === TOOLS.FLOWERS ? "f" : "c",
     mc: snapshot.textSpecies,
+    mo: isValidLightMood(snapshot.lightMood)
+      ? snapshot.lightMood
+      : DEFAULT_LIGHT_MOOD,
     k: snapshot.strokes.slice(-SHARE_LIMITS.maxStrokes).map(compactStroke),
   };
 
@@ -123,6 +130,9 @@ export function decodeGardenFromHash(hashString) {
       typeof parsed.mc === "string" && FLOWER_SPECIES_MAP[parsed.mc]
         ? parsed.mc
         : "white";
+    const lightMood = isValidLightMood(parsed.mo)
+      ? parsed.mo
+      : DEFAULT_LIGHT_MOOD;
 
     const strokes = Array.isArray(parsed.k)
       ? parsed.k
@@ -131,7 +141,7 @@ export function decodeGardenFromHash(hashString) {
           .filter(Boolean)
       : [];
 
-    return { text, textStyle, textSpecies, strokes };
+    return { text, textStyle, textSpecies, lightMood, strokes };
   } catch (error) {
     console.warn("Ignored invalid shared garden hash:", error?.message || error);
     return null;

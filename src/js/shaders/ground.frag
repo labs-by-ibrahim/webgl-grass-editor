@@ -10,6 +10,8 @@ uniform sampler2D uCutMask;
 uniform vec2 uMaskTexel;
 uniform float uCutScale;
 uniform float uWetness;
+uniform vec3 uSunTint;
+uniform vec3 uShadowTint;
 
 out vec4 fragColor;
 
@@ -28,13 +30,13 @@ void main() {
   float microGrain = valueNoise(vUv * vec2(340.0, 256.0));
   float textureMix = grain * 0.65 + microGrain * 0.35;
 
-  vec3 tallShadow = vec3(0.055, 0.175, 0.055);
-  vec3 tallSun = vec3(0.29, 0.51, 0.14);
+  vec3 tallShadow = vec3(0.055, 0.175, 0.055) * uShadowTint;
+  vec3 tallSun = vec3(0.29, 0.51, 0.14) * uSunTint;
   vec3 baseTall = mix(tallShadow, tallSun, sun);
   baseTall *= 0.86 + textureMix * 0.28;
 
-  vec3 cutShadow = vec3(0.30, 0.44, 0.17);
-  vec3 cutSun = vec3(0.84, 0.89, 0.56);
+  vec3 cutShadow = vec3(0.30, 0.44, 0.17) * uShadowTint;
+  vec3 cutSun = vec3(0.84, 0.89, 0.56) * uSunTint;
   vec3 baseCut = mix(cutShadow, cutSun, sun);
   baseCut *= 0.90 + textureMix * 0.20;
   baseCut *= 1.0 - rimShadow * 0.28;
