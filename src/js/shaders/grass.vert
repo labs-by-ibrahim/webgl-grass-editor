@@ -16,6 +16,9 @@ uniform vec2 uMaskTexel;
 uniform vec2 uPointer;
 uniform vec2 uPointerVel;
 uniform float uPointerActive;
+uniform float uCutScale;
+uniform float uWetness;
+uniform vec4 uRainImpacts[8];
 
 out float vHeightFrac;
 out float vSide;
@@ -24,6 +27,27 @@ out float vSun;
 out float vHighlight;
 out vec3 vColorVar;
 out float vRimOcclusion;
+out float vWetness;
+
+vec2 sampleRainBend(vec2 uv, float time, float aspect) {
+  vec2 push = vec2(0.0);
+  for (int i = 0; i < 8; i++) {
+    vec4 impact = uRainImpacts[i];
+    float age = time - impact.z;
+    if (age < 0.0 || age > 0.45) {
+      continue;
+    }
+    vec2 delta = uv - impact.xy;
+    vec2 scaled = vec2(delta.x * aspect, delta.y);
+    float dist = length(scaled);
+    float ringRadius = 0.012 + age * 0.14;
+    float ringBand = smoothstep(0.036, 0.0, abs(dist - ringRadius));
+    float fade = (1.0 - age / 0.45) * impact.w;
+    vec2 outward = dist > 0.0005 ? normalize(scaled) : vec2(0.0, 1.0);
+    push += outward * ringBand * fade * 0.028;
+  }
+  return push;
+}
 
 void main() {
   float t = position.y;
@@ -32,11 +56,11 @@ void main() {
   vec2 rootUv = aOffset;
   vec2 clampedUv = clamp(rootUv, 0.002, 0.998);
 
-  float cut = texture(uCutMask, clampedUv).r;
-  float cutL = texture(uCutMask, clamp(clampedUv - vec2(uMaskTexel.x * 2.0, 0.0), 0.0, 1.0)).r;
-  float cutR = texture(uCutMask, clamp(clampedUv + vec2(uMaskTexel.x * 2.0, 0.0), 0.0, 1.0)).r;
-  float cutD = texture(uCutMask, clamp(clampedUv - vec2(0.0, uMaskTexel.y * 2.0), 0.0, 1.0)).r;
-  float cutU = texture(uCutMask, clamp(clampedUv + vec2(0.0, uMaskTexel.y * 2.0), 0.0, 1.0)).r;
+  float cut = texture(uCutMask, clampedUv).r * uCutScale;
+  float cutL = texture(uCutMask, clamp(clampedUv - vec2(uMaskTexel.x * 2.0, 0.0), 0.0, 1.0)).r * uCutScale;
+  float cutR = texture(uCutMask, clamp(clampedUv + vec2(uMaskTexel.x * 2.0, 0.0), 0.0, 1.0)).r * uCutScale;
+  float cutD = texture(uCutMask, clamp(clampedUv - vec2(0.0, uMaskTexel.y * 2.0), 0.0, 1.0)).r * uCutScale;
+  float cutU = texture(uCutMask, clamp(clampedUv + vec2(0.0, uMaskTexel.y * 2.0), 0.0, 1.0)).r * uCutScale;
   vec2 cutGrad = vec2(cutR - cutL, cutU - cutD);
 
   float baseHeight = aParams.x;
@@ -60,6 +84,8 @@ void main() {
   vec2 wind = sampleWind(clampedUv, uTime);
   float flutter = sin(uTime * 3.0 + phase * 6.28318) * 0.0025;
   vec2 pointerPush = samplePointerPush(clampedUv, uPointer, uPointerVel, uPointerActive, uAspect);
+  vec2 rainBend = sampleRainBend(clampedUv, uTime, uAspect);
+  vec2 rainWeight = vec2(-0.0022, -0.0045) * uWetness;
 
   vec2 trenchPart = -cutGrad * (1.0 - cutTrim) * 0.022;
 
@@ -69,8 +95,8 @@ void main() {
   vec2 bendOffset =
     baseDir * (bladeHeight * t) +
     curveNormal * (bladeHeight * bendCurve) +
-    (wind * 0.018 + vec2(flutter, flutter * 0.35)) * bendCurve * mix(1.0, 0.14, cutTrim) +
-    pointerPush * 0.032 * bendCurve * mix(1.0, 0.18, cutTrim) +
+    (wind * 0.018 + vec2(flutter, flutter * 0.35) + rainWeight) * bendCurve * mix(1.0, 0.14, cutTrim) +
+    (pointerPush * 0.032 + rainBend) * bendCurve * mix(1.0, 0.18, cutTrim) +
     trenchPart * bendCurve;
 
   bendOffset.x /= uAspect;
@@ -106,7 +132,8 @@ void main() {
   vSide = side;
   vCut = cutTrim;
   vSun = sampleCanopyLight(clampedUv, uTime);
-  vHighlight = clamp(length(wind) * 0.65 + length(pointerPush) * 0.5, 0.0, 1.0);
+  vHighlight = clamp(length(wind) * 0.65 + length(pointerPush) * 0.5 + length(rainBend) * 14.0, 0.0, 1.0);
   vColorVar = aColorVar;
   vRimOcclusion = clamp(length(cutGrad) * 1.45, 0.0, 1.0) * (1.0 - cutTrim);
+  vWetness = uWetness;
 }

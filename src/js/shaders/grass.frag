@@ -8,6 +8,7 @@ in float vSun;
 in float vHighlight;
 in vec3 vColorVar;
 in float vRimOcclusion;
+in float vWetness;
 
 out vec4 fragColor;
 
@@ -40,10 +41,13 @@ void main() {
 
   vec3 color = mix(tallColor, cutColor, vCut);
   color *= 1.0 - vRimOcclusion * (1.0 - vHeightFrac) * 0.26;
+  color *= mix(vec3(1.0), vec3(0.78, 0.88, 0.82), vWetness);
 
   float ridge = 1.0 - abs(vSide) * 0.55;
   float sheen = smoothstep(0.55, 1.0, vHeightFrac) * vSun * (0.06 + vHighlight * 0.07) * ridge;
+  float dewGlint = smoothstep(0.42, 1.0, vHeightFrac) * (0.35 + 0.65 * vSun) * vWetness * 0.13 * ridge;
   color += vec3(0.95, 0.99, 0.72) * sheen;
+  color += vec3(0.88, 0.98, 0.95) * dewGlint;
 
   float alpha = smoothstep(1.0, 0.86, vHeightFrac) * 0.96 + 0.04;
   alpha *= 1.0 - smoothstep(0.75, 1.0, abs(vSide)) * 0.32;

@@ -42,6 +42,7 @@ export function createEditorControls({ gardenState, meadowScene }) {
     paletteContainer.querySelector(".toolbar__palette-inner") || paletteContainer;
   const undoButton = document.getElementById("action-undo");
   const clearButton = document.getElementById("action-clear");
+  const rainButton = document.getElementById("action-rain");
   const saveButton = document.getElementById("action-save");
   const shareButton = document.getElementById("action-share");
   const hintLabel = document.getElementById("editor-hint");
@@ -114,6 +115,11 @@ export function createEditorControls({ gardenState, meadowScene }) {
     showTemporaryHint("Field cleared.");
   }
 
+  function handleRainToggle() {
+    const started = meadowScene.toggleRainShower();
+    showTemporaryHint(started ? "Sun-shower falling — grass regrowing." : DEFAULT_HINT);
+  }
+
   function handleSavePicture() {
     const dataUrl = meadowScene.capturePicture();
     const link = document.createElement("a");
@@ -178,9 +184,22 @@ export function createEditorControls({ gardenState, meadowScene }) {
   }
 
   clearButton.addEventListener("click", handleClearField);
+  if (rainButton) {
+    rainButton.addEventListener("click", handleRainToggle);
+  }
   saveButton.addEventListener("click", handleSavePicture);
   shareButton.addEventListener("click", handleShareLink);
   window.addEventListener("keydown", handleKeyDown);
+
+  const unsubscribeRain = meadowScene.subscribeRainState
+    ? meadowScene.subscribeRainState((isRaining) => {
+        if (!rainButton) {
+          return;
+        }
+        rainButton.classList.toggle("is-active", isRaining);
+        rainButton.setAttribute("aria-pressed", String(isRaining));
+      })
+    : () => {};
 
   const unsubscribe = gardenState.subscribe((snapshot) => {
     renderControls(snapshot);
@@ -190,6 +209,7 @@ export function createEditorControls({ gardenState, meadowScene }) {
   return {
     destroy() {
       unsubscribe();
+      unsubscribeRain();
       window.removeEventListener("keydown", handleKeyDown);
       if (hintTimer) {
         window.clearTimeout(hintTimer);

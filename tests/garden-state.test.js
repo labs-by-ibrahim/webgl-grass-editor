@@ -58,6 +58,27 @@ describe("createGardenState", () => {
     expect(snapshot.canUndo).toBe(false);
     expect(snapshot.canClear).toBe(false);
   });
+
+  test("clearCutGrass removes cut strokes and cut text while preserving planted flowers", () => {
+    const store = createGardenState();
+    store.setText("mown");
+    store.startStroke(0.2, 0.3);
+    store.finishStroke();
+
+    store.setTool(TOOLS.FLOWERS);
+    store.setSpecies("pink");
+    store.startStroke(0.6, 0.7);
+    store.finishStroke();
+    expect(store.getSnapshot().hasCutGrass).toBe(true);
+    expect(store.getSnapshot().strokes).toHaveLength(2);
+
+    expect(store.clearCutGrass()).toBe(true);
+    const after = store.getSnapshot();
+    expect(after.hasCutGrass).toBe(false);
+    expect(after.strokes).toHaveLength(1);
+    expect(after.strokes[0].type).toBe(TOOLS.FLOWERS);
+    expect(after.text).toBe("mown");
+  });
 });
 
 describe("share-codec", () => {

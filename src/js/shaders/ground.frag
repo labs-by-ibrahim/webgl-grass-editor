@@ -8,16 +8,18 @@ in vec2 vUv;
 uniform float uTime;
 uniform sampler2D uCutMask;
 uniform vec2 uMaskTexel;
+uniform float uCutScale;
+uniform float uWetness;
 
 out vec4 fragColor;
 
 void main() {
-  float cut = texture(uCutMask, vUv).r;
+  float cut = texture(uCutMask, vUv).r * uCutScale;
 
-  float cutN = texture(uCutMask, vUv + vec2(0.0, uMaskTexel.y * 2.5)).r;
-  float cutS = texture(uCutMask, vUv - vec2(0.0, uMaskTexel.y * 2.5)).r;
-  float cutE = texture(uCutMask, vUv + vec2(uMaskTexel.x * 2.5, 0.0)).r;
-  float cutW = texture(uCutMask, vUv - vec2(uMaskTexel.x * 2.5, 0.0)).r;
+  float cutN = texture(uCutMask, vUv + vec2(0.0, uMaskTexel.y * 2.5)).r * uCutScale;
+  float cutS = texture(uCutMask, vUv - vec2(0.0, uMaskTexel.y * 2.5)).r * uCutScale;
+  float cutE = texture(uCutMask, vUv + vec2(uMaskTexel.x * 2.5, 0.0)).r * uCutScale;
+  float cutW = texture(uCutMask, vUv - vec2(uMaskTexel.x * 2.5, 0.0)).r * uCutScale;
   float neighborAvg = (cutN + cutS + cutE + cutW) * 0.25;
   float rimShadow = smoothstep(0.02, 0.42, cut - neighborAvg * 0.88) * cut;
 
@@ -38,6 +40,7 @@ void main() {
   baseCut *= 1.0 - rimShadow * 0.28;
 
   vec3 color = mix(baseTall, baseCut, smoothstep(0.08, 0.65, cut));
+  color *= mix(vec3(1.0), vec3(0.72, 0.82, 0.76), uWetness);
 
   // Recess ground alpha slightly inside the border so blade tips alone form the outer silhouette.
   float edgeNoise = (fbm(vUv * 42.0) - 0.5) * 0.004;

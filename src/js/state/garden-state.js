@@ -45,6 +45,8 @@ export function createGardenState() {
   }
 
   function getSnapshot() {
+    const hasCutStroke = state.strokes.some((stroke) => stroke.type === TOOLS.CUT);
+    const hasCutText = state.text.trim().length > 0 && state.textStyle === TOOLS.CUT;
     return {
       text: state.text,
       textStyle: state.textStyle,
@@ -55,6 +57,7 @@ export function createGardenState() {
       activeStroke: state.activeStroke,
       canUndo: state.strokes.length > 0,
       canClear: state.strokes.length > 0 || state.text.trim().length > 0,
+      hasCutGrass: hasCutStroke || hasCutText,
     };
   }
 
@@ -208,6 +211,28 @@ export function createGardenState() {
     return true;
   }
 
+  function clearCutGrass() {
+    const remainingStrokes = state.strokes.filter(
+      (stroke) => stroke.type !== TOOLS.CUT
+    );
+    const shouldClearText =
+      state.text.length > 0 && state.textStyle === TOOLS.CUT;
+
+    if (remainingStrokes.length === state.strokes.length && !shouldClearText) {
+      return false;
+    }
+
+    state = {
+      ...state,
+      text: shouldClearText ? "" : state.text,
+      strokes: remainingStrokes,
+      activeStroke:
+        state.activeStroke?.type === TOOLS.CUT ? null : state.activeStroke,
+    };
+    emit("regrow");
+    return true;
+  }
+
   function hydrateFromShare(payload) {
     const restoredStrokes = payload.strokes.map((item) => ({
       id: nextStrokeId++,
@@ -242,6 +267,7 @@ export function createGardenState() {
     finishStroke,
     undoLastStroke,
     clearField,
+    clearCutGrass,
     hydrateFromShare,
   };
 }

@@ -9,6 +9,7 @@ import { createGrassGeometry } from "@/js/meadow/grass-geometry.js";
 import { createFlowerPool } from "@/js/meadow/flower-geometry.js";
 import { createPetalPool } from "@/js/meadow/petal-geometry.js";
 import { createButterflyPool } from "@/js/meadow/butterfly-system.js";
+import { createRainPool } from "@/js/meadow/rain-system.js";
 import { createMaskManager } from "@/js/meadow/mask-canvas.js";
 import { clamp, lerp } from "@/js/utils/math.js";
 
@@ -22,6 +23,8 @@ import petalVert from "@/js/shaders/petal.vert";
 import petalFrag from "@/js/shaders/petal.frag";
 import butterflyVert from "@/js/shaders/butterfly.vert";
 import butterflyFrag from "@/js/shaders/butterfly.frag";
+import rainVert from "@/js/shaders/rain.vert";
+import rainFrag from "@/js/shaders/rain.frag";
 
 function createAlphaProgram(gl, { vertex, fragment, uniforms }) {
   return new Program(gl, {
@@ -82,6 +85,10 @@ export class MeadowScene {
     this.pointerVel = new Vec2(0, 0);
     this.pointerActiveTarget = 0;
     this.pointerActive = 0;
+    this.rainListeners = new Set();
+    this.lastNotifiedRaining = false;
+
+    this.rainPool = createRainPool(this.gl);
 
     this.sharedUniforms = {
       uTime: { value: 0 },
@@ -94,6 +101,10 @@ export class MeadowScene {
       uPointer: { value: this.pointerSmooth },
       uPointerVel: { value: this.pointerVel },
       uPointerActive: { value: 0 },
+      uCutScale: { value: 1 },
+      uWetness: { value: 0 },
+      uRainIntensity: { value: 0 },
+      uRainImpacts: { value: this.rainPool.impacts },
     };
 
     this.buildLayers();
@@ -180,6 +191,19 @@ export class MeadowScene {
       renderOrder: 4,
     });
     this.butterflyMesh.setParent(this.scene);
+
+    const rainProgram = createAlphaProgram(gl, {
+      vertex: rainVert,
+      fragment: rainFrag,
+      uniforms: this.sharedUniforms,
+    });
+    this.rainMesh = new Mesh(gl, {
+      geometry: this.rainPool.geometry,
+      program: rainProgram,
+      frustumCulled: false,
+      renderOrder: 5,
+    });
+    this.rainMesh.setParent(this.scene);
   }
 
   bindEvents() {
@@ -328,13 +352,46 @@ export class MeadowScene {
     }
   }
 
+  toggleRainShower() {
+    if (this.rainPool.getState().isRaining) {
+      this.rainPool.stopShower();
+      this.notifyRainListeners(false);
+      return false;
+    }
+    this.rainPool.triggerShower();
+    this.notifyRainListeners(true);
+    return true;
+  }
+
+  subscribeRainState(listener) {
+    this.rainListeners.add(listener);
+    listener(this.rainPool.getState().isRaining);
+    return () => this.rainListeners.delete(listener);
+  }
+
+  notifyRainListeners(isRaining) {
+    if (this.lastNotifiedRaining === isRaining) {
+      return;
+    }
+    this.lastNotifiedRaining = isRaining;
+    for (const listener of this.rainListeners) {
+      listener(isRaining);
+    }
+  }
+
   syncFromState(snapshot, reason) {
+    if (reason === "stroke-start" || reason === "text" || reason === "restore") {
+      this.rainPool.resetCutScale();
+      this.sharedUniforms.uCutScale.value = 1;
+    }
+
     const needsCutMaskUpdate =
       reason === "init" ||
       reason === "restore" ||
       reason === "text" ||
       reason === "undo" ||
       reason === "clear" ||
+      reason === "regrow" ||
       reason === "stroke-start" ||
       reason === "stroke-move";
 
@@ -427,11 +484,38 @@ export class MeadowScene {
     this.sharedUniforms.uTime.value = this.elapsedTime;
     this.sharedUniforms.uPointerActive.value = this.pointerActive;
 
+    const snapshot = this.gardenState.getSnapshot();
+    const rainStep = this.rainPool.update(dt, this.elapsedTime, {
+      hasCutGrass: snapshot.hasCutGrass,
+    });
+    this.sharedUniforms.uCutScale.value = rainStep.cutScale;
+    this.sharedUniforms.uWetness.value = rainStep.wetness;
+    this.sharedUniforms.uRainIntensity.value = rainStep.intensity;
+    this.notifyRainListeners(rainStep.isRaining);
+
+    const activeFlowers = this.flowerPool.getActiveFlowers();
+    if (rainStep.shouldScatterPetal && activeFlowers.length > 0) {
+      const pick = activeFlowers[Math.floor(Math.random() * activeFlowers.length)];
+      this.petalPool.spawnPetalBurst(
+        pick.x,
+        pick.y,
+        pick.speciesId,
+        this.elapsedTime,
+        1
+      );
+    }
+
+    if (rainStep.didFinishRegrowth) {
+      this.gardenState.clearCutGrass();
+      this.rainPool.resetCutScale();
+      this.sharedUniforms.uCutScale.value = 1;
+    }
+
     this.butterflyPool.update(dt, this.elapsedTime, {
       pointerX: this.pointerSmooth.x,
       pointerY: this.pointerSmooth.y,
       pointerActive: this.pointerActive,
-      flowers: this.flowerPool.getActiveFlowers(),
+      flowers: activeFlowers,
     });
 
     this.petalPool.uploadIfDirty();
