@@ -234,9 +234,9 @@ export function createMaskManager() {
     const ordered = coreCandidates.concat(edgeCandidates);
 
     const sizeRatio = Math.max(0.46, Math.min(1.0, fontSize / (sHeight * 0.34)));
-    const minDist = Math.max(0.0082, 0.0142 * sizeRatio);
+    const minDist = Math.max(0.0086, 0.0152 * sizeRatio);
     const minDistSq = minDist * minDist;
-    const baseRadius = 0.0165 * sizeRatio;
+    const baseRadius = 0.0185 * sizeRatio;
 
     const cellSize = minDist;
     const gridCols = Math.ceil(MEADOW_CONFIG.aspect / cellSize) + 2;

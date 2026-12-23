@@ -33,7 +33,7 @@ function createStrokeEmitter(stroke, initialBirthTime) {
       const y = cy + Math.sin(angle) * spread;
       const seed = entry.rng();
       const speciesId = resolveSpeciesId(stroke.species, seed);
-      const baseRadius = speciesId === 5 ? 0.020 : 0.0175;
+      const baseRadius = speciesId === 5 ? 0.024 : 0.021;
 
       entry.items.push({
         x,

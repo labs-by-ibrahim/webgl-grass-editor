@@ -4,12 +4,12 @@ export const TOOLS = Object.freeze({
 });
 
 export const FLOWER_SPECIES = Object.freeze([
-  { key: "white", id: 0, label: "White", color: "#f6f5ee" },
-  { key: "pink", id: 1, label: "Pink", color: "#f09ab2" },
-  { key: "yellow", id: 2, label: "Yellow", color: "#f2b82e" },
-  { key: "lilac", id: 3, label: "Lilac", color: "#b68ee6" },
-  { key: "crimson", id: 4, label: "Crimson", color: "#d6302a" },
-  { key: "blue", id: 5, label: "Blue", color: "#68a8ea" },
+  { key: "white", id: 0, label: "Daisy", color: "#f6f5ee" },
+  { key: "pink", id: 1, label: "Rose", color: "#f09ab2" },
+  { key: "yellow", id: 2, label: "Marigold", color: "#f2b82e" },
+  { key: "lilac", id: 3, label: "Violet", color: "#b68ee6" },
+  { key: "crimson", id: 4, label: "Poppy", color: "#d6302a" },
+  { key: "blue", id: 5, label: "Forget-me-not", color: "#68a8ea" },
   { key: "mixed", id: -1, label: "Mixed", color: "#d6a4c8" },
 ]);
 
