@@ -137,12 +137,16 @@ export function createGardenState() {
     emit("text");
   }
 
-  function startStroke(x, y) {
+  function startStroke(x, y, options = {}) {
     const point = { x: clamp(0, 1, x), y: clamp(0, 1, y) };
+    const strokeType = isValidTool(options.type) ? options.type : state.activeTool;
+    const strokeSpecies = isValidSpeciesKey(options.species)
+      ? options.species
+      : state.activeSpecies;
     const stroke = {
       id: nextStrokeId++,
-      type: state.activeTool,
-      species: state.activeSpecies,
+      type: strokeType,
+      species: strokeSpecies,
       radius: MEADOW_CONFIG.cutBrushRadius,
       points: [point],
     };

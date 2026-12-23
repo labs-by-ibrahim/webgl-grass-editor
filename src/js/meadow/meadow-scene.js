@@ -30,6 +30,8 @@ import fireflyFrag from "@/js/shaders/firefly.frag";
 import rainVert from "@/js/shaders/rain.vert";
 import rainFrag from "@/js/shaders/rain.frag";
 
+const DEFAULT_TEXT_BLOOM_SWEEP = 0.24;
+
 function createAlphaProgram(gl, { vertex, fragment, uniforms }) {
   return new Program(gl, {
     vertex,
@@ -83,7 +85,10 @@ export class MeadowScene {
     this.lastFrameTime = performance.now();
     this.lastPetalBrushTime = 0;
     this.isDrawing = false;
+    this.isReadOnly = false;
     this.activePointerId = null;
+    this.textRevealProgress = 1;
+    this.textBloomSweep = DEFAULT_TEXT_BLOOM_SWEEP;
 
     this.pointerTarget = new Vec2(0.5, 0.5);
     this.pointerSmooth = new Vec2(0.5, 0.5);
@@ -282,8 +287,53 @@ export class MeadowScene {
     };
   }
 
+  setReadOnly(enabled) {
+    this.isReadOnly = Boolean(enabled);
+    this.canvas.classList.toggle("is-readonly", this.isReadOnly);
+    if (this.isReadOnly && this.isDrawing) {
+      this.isDrawing = false;
+      this.activePointerId = null;
+      this.gardenState.finishStroke();
+    }
+  }
+
+  snapLightMood(moodKey) {
+    this.moodBlender.snapToMood(moodKey);
+    this.applyMoodUniforms(this.moodBlender.getValues());
+  }
+
+  setTextRevealProgress(progress) {
+    const clamped = clamp(0, 1, progress);
+    if (clamped === this.textRevealProgress) {
+      return;
+    }
+    this.textRevealProgress = clamped;
+    const snapshot = this.gardenState.getSnapshot();
+    if (snapshot.text.trim() && snapshot.textStyle === TOOLS.CUT) {
+      this.maskManager.redrawCutMask(snapshot, this.textRevealProgress);
+      this.cutMaskTexture.image = this.maskManager.cutCanvas;
+      this.cutMaskTexture.needsUpdate = true;
+    }
+  }
+
+  setTextBloomSweep(seconds) {
+    this.textBloomSweep =
+      typeof seconds === "number" && seconds >= 0
+        ? seconds
+        : DEFAULT_TEXT_BLOOM_SWEEP;
+  }
+
+  emitWordCarveParticles(progress) {
+    const u = 0.12 + 0.76 * clamp(0, 1, progress);
+    const v = 0.44 + Math.random() * 0.12;
+    this.petalPool.spawnGrassClippings(u, v, this.elapsedTime, 2);
+    if (this.soundscape) {
+      this.soundscape.playCutRustle();
+    }
+  }
+
   onPointerDown(event) {
-    if (event.button !== 0) {
+    if (this.isReadOnly || event.button !== 0) {
       return;
     }
     const coords = this.screenToMeadowUv(event.clientX, event.clientY);
@@ -464,7 +514,7 @@ export class MeadowScene {
       reason === "stroke-move";
 
     if (needsCutMaskUpdate) {
-      this.maskManager.redrawCutMask(snapshot);
+      this.maskManager.redrawCutMask(snapshot, this.textRevealProgress);
       this.cutMaskTexture.image = this.maskManager.cutCanvas;
       this.cutMaskTexture.needsUpdate = true;
     }
@@ -480,7 +530,8 @@ export class MeadowScene {
         const created = this.flowerPool.setTextFlowers(
           sampled,
           snapshot.textSpecies,
-          this.elapsedTime
+          this.elapsedTime,
+          this.textBloomSweep
         );
         if (reason === "text") {
           this.scatterFlowerList(created, 24);

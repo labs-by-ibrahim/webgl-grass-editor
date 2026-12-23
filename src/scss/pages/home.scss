@@ -31,6 +31,10 @@ $font-editorial: "Pacifico", cursive;
   touch-action: none;
   user-select: none;
   cursor: crosshair;
+
+  &.is-readonly {
+    cursor: default;
+  }
 }
 
 .editor-controls {
@@ -42,6 +46,36 @@ $font-editorial: "Pacifico", cursive;
   font-family: $font-editorial;
   color: #9b9d97;
   margin-top: 0.25rem;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.gift-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.55rem;
+  min-height: 44px;
+  margin-top: 0.45rem;
+  font-family: $font-editorial;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition:
+    opacity 0.72s ease,
+    transform 0.72s $ease-out-expo;
+
+  &.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 .word-field {
@@ -268,7 +302,8 @@ $font-editorial: "Pacifico", cursive;
   .toolbar__drawer-inner,
   .toolbar__drawer-btn,
   .ink-indicator,
-  .control-btn {
+  .control-btn,
+  .gift-controls {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
     animation: none !important;

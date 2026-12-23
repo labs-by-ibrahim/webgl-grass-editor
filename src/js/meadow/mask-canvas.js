@@ -152,13 +152,20 @@ export function createMaskManager() {
   sampleCanvas.height = 480;
   const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
 
-  function redrawCutMask(snapshot) {
+  function redrawCutMask(snapshot, textRevealProgress = 1) {
     cutCtx.clearRect(0, 0, width, height);
     cutCtx.fillStyle = "#000000";
     cutCtx.fillRect(0, 0, width, height);
 
-    if (snapshot.text.trim() && snapshot.textStyle === TOOLS.CUT) {
+    const progress = Math.max(0, Math.min(1, textRevealProgress));
+    if (snapshot.text.trim() && snapshot.textStyle === TOOLS.CUT && progress > 0) {
       cutCtx.save();
+      if (progress < 1) {
+        const revealX = width * (0.06 + 0.88 * progress);
+        cutCtx.beginPath();
+        cutCtx.rect(0, 0, revealX, height);
+        cutCtx.clip();
+      }
       cutCtx.shadowColor = "rgba(255, 255, 255, 0.85)";
       cutCtx.shadowBlur = 4;
       drawTypographyMask(cutCtx, snapshot.text, width, height, 0.055);

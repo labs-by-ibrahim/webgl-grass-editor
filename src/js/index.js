@@ -4,6 +4,7 @@ import { decodeGardenFromHash } from "@/js/state/share-codec.js";
 import { createMeadowSoundscape } from "@/js/audio/meadow-soundscape.js";
 import { MeadowScene } from "@/js/meadow/meadow-scene.js";
 import { createEditorControls } from "@/js/ui/editor-controls.js";
+import { createGiftControls } from "@/js/ui/gift-controls.js";
 
 document.documentElement.classList.add("js");
 
@@ -31,13 +32,26 @@ async function init() {
   const soundscape = createMeadowSoundscape();
   const sharedGarden = decodeGardenFromHash(window.location.hash);
 
+  if (sharedGarden) {
+    gardenState.setLightMood(sharedGarden.lightMood);
+  }
+
   const meadowScene = new MeadowScene(canvas, gardenState, { soundscape });
-  createEditorControls({ gardenState, meadowScene, soundscape });
+  const editorControls = createEditorControls({ gardenState, meadowScene, soundscape });
+  const giftControls = createGiftControls({
+    gardenState,
+    meadowScene,
+    onExitGiftMode: () => editorControls.syncLayout(),
+  });
+
+  if (sharedGarden) {
+    giftControls.prepareInitialGiftUi();
+  }
 
   await loadScriptFont();
 
   if (sharedGarden) {
-    gardenState.hydrateFromShare(sharedGarden);
+    giftControls.enterGiftMode(sharedGarden);
   } else if (gardenState.getSnapshot().text.trim()) {
     meadowScene.syncFromState(gardenState.getSnapshot(), "text");
   }
@@ -45,7 +59,7 @@ async function init() {
   window.addEventListener("hashchange", () => {
     const updated = decodeGardenFromHash(window.location.hash);
     if (updated) {
-      gardenState.hydrateFromShare(updated);
+      giftControls.enterGiftMode(updated);
     }
   });
 }

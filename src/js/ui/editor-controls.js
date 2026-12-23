@@ -78,6 +78,7 @@ export function createEditorControls({
   meadowScene,
   soundscape = null,
 }) {
+  const editorSection = document.getElementById("editor-controls");
   const wordInput = document.getElementById("garden-word-input");
   const modesContainer = document.querySelector(".toolbar__modes");
   const cutButton = document.getElementById("tool-cut");
@@ -339,6 +340,9 @@ export function createEditorControls({
   }
 
   function handleKeyDown(event) {
+    if (editorSection && editorSection.hidden) {
+      return;
+    }
     if (event.key === "Escape" && openDrawer) {
       openDrawer = null;
       renderControls(gardenState.getSnapshot());
@@ -453,6 +457,10 @@ export function createEditorControls({
   renderControls(gardenState.getSnapshot());
 
   return {
+    syncLayout() {
+      openDrawer = null;
+      renderControls(gardenState.getSnapshot());
+    },
     destroy() {
       unsubscribe();
       unsubscribeRain();

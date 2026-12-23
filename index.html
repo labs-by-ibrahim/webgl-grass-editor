@@ -88,7 +88,11 @@
         ></canvas>
       </section>
 
-      <section class="editor-controls" aria-label="Garden editor controls">
+      <section
+        id="editor-controls"
+        class="editor-controls"
+        aria-label="Garden editor controls"
+      >
         <div class="word-field">
           <input
             id="garden-word-input"
@@ -216,6 +220,28 @@
         <!-- <p id="editor-hint" class="editor-hint" role="status" aria-live="polite">
           Type or draw, then send the link.
         </p> -->
+      </section>
+
+      <section
+        id="gift-controls"
+        class="gift-controls"
+        aria-label="Shared garden options"
+        hidden
+        inert
+      >
+        <button
+          id="gift-make-own"
+          class="control-btn control-btn--primary"
+          type="button"
+        >
+          Make your own
+        </button>
+        <button id="gift-replay" class="control-btn" type="button">
+          Replay
+        </button>
+        <button id="gift-save" class="control-btn" type="button">
+          Save picture
+        </button>
       </section>
     </main>
 

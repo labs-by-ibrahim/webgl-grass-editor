@@ -146,7 +146,7 @@ export function createFlowerPool(gl) {
     geometry.setInstancedCount(count);
   }
 
-  function setTextFlowers(sampledPoints, speciesKey, now) {
+  function setTextFlowers(sampledPoints, speciesKey, now, sweepDuration = 0.24) {
     textFlowers = sampledPoints.map((pt) => {
       const speciesId = resolveSpeciesId(speciesKey, pt.seed);
       const speciesBoost = speciesId === 5 ? 1.12 : 1.0;
@@ -157,7 +157,7 @@ export function createFlowerPool(gl) {
         radius: pt.radius * speciesBoost,
         rotation: pt.seed * Math.PI * 2,
         seed: pt.seed,
-        birthTime: now + pt.x * 0.24 + pt.seed * 0.05,
+        birthTime: now + pt.x * sweepDuration + pt.seed * 0.05,
       };
     });
     flushToGpu();
