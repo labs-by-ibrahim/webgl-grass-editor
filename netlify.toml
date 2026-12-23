@@ -1,0 +1,11 @@
+[[redirects]]
+  from = "https://grass.ibrahimraimi.xyz/*"
+  to = "https://garden.ibrahimraimi.xyz/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://grass.ibrahimraimi.xyz/*"
+  to = "https://garden.ibrahimraimi.xyz/:splat"
+  status = 301
+  force = true

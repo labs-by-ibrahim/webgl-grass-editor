@@ -49,6 +49,9 @@ export function createEditorControls({ gardenState, meadowScene }) {
   let hintTimer = null;
 
   function showTemporaryHint(message) {
+    if (!hintLabel) {
+      return;
+    }
     hintLabel.textContent = message;
     if (hintTimer) {
       window.clearTimeout(hintTimer);
@@ -90,7 +93,9 @@ export function createEditorControls({ gardenState, meadowScene }) {
       button.setAttribute("aria-pressed", String(isSelected));
     }
 
-    undoButton.disabled = !snapshot.canUndo;
+    if (undoButton) {
+      undoButton.disabled = !snapshot.canUndo;
+    }
     clearButton.disabled = !snapshot.canClear;
   }
 
@@ -166,9 +171,11 @@ export function createEditorControls({ gardenState, meadowScene }) {
     gardenState.setTool(TOOLS.FLOWERS);
   });
 
-  undoButton.addEventListener("click", () => {
-    gardenState.undoLastStroke();
-  });
+  if (undoButton) {
+    undoButton.addEventListener("click", () => {
+      gardenState.undoLastStroke();
+    });
+  }
 
   clearButton.addEventListener("click", handleClearField);
   saveButton.addEventListener("click", handleSavePicture);
