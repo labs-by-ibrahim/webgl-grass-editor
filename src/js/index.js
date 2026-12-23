@@ -1,6 +1,7 @@
 import imagesLoaded from "imagesloaded";
 import { createGardenState } from "@/js/state/garden-state.js";
 import { decodeGardenFromHash } from "@/js/state/share-codec.js";
+import { createMeadowSoundscape } from "@/js/audio/meadow-soundscape.js";
 import { MeadowScene } from "@/js/meadow/meadow-scene.js";
 import { createEditorControls } from "@/js/ui/editor-controls.js";
 
@@ -27,10 +28,11 @@ async function init() {
   }
 
   const gardenState = createGardenState();
+  const soundscape = createMeadowSoundscape();
   const sharedGarden = decodeGardenFromHash(window.location.hash);
 
-  const meadowScene = new MeadowScene(canvas, gardenState);
-  createEditorControls({ gardenState, meadowScene });
+  const meadowScene = new MeadowScene(canvas, gardenState, { soundscape });
+  createEditorControls({ gardenState, meadowScene, soundscape });
 
   await loadScriptFont();
 

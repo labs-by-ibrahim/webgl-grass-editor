@@ -33,7 +33,11 @@ async function copyTextToClipboard(text) {
   return succeeded;
 }
 
-export function createEditorControls({ gardenState, meadowScene }) {
+export function createEditorControls({
+  gardenState,
+  meadowScene,
+  soundscape = null,
+}) {
   const wordInput = document.getElementById("garden-word-input");
   const cutButton = document.getElementById("tool-cut");
   const flowersButton = document.getElementById("tool-flowers");
@@ -43,6 +47,7 @@ export function createEditorControls({ gardenState, meadowScene }) {
   const undoButton = document.getElementById("action-undo");
   const clearButton = document.getElementById("action-clear");
   const rainButton = document.getElementById("action-rain");
+  const soundButton = document.getElementById("action-sound");
   const saveButton = document.getElementById("action-save");
   const shareButton = document.getElementById("action-share");
   const hintLabel = document.getElementById("editor-hint");
@@ -120,6 +125,14 @@ export function createEditorControls({ gardenState, meadowScene }) {
     showTemporaryHint(started ? "Sun-shower falling — grass regrowing." : DEFAULT_HINT);
   }
 
+  async function handleSoundToggle() {
+    if (!soundscape) {
+      return;
+    }
+    const active = await soundscape.toggle();
+    showTemporaryHint(active ? "Garden sound on." : "Sound muted.");
+  }
+
   function handleSavePicture() {
     const dataUrl = meadowScene.capturePicture();
     const link = document.createElement("a");
@@ -187,6 +200,9 @@ export function createEditorControls({ gardenState, meadowScene }) {
   if (rainButton) {
     rainButton.addEventListener("click", handleRainToggle);
   }
+  if (soundButton) {
+    soundButton.addEventListener("click", handleSoundToggle);
+  }
   saveButton.addEventListener("click", handleSavePicture);
   shareButton.addEventListener("click", handleShareLink);
   window.addEventListener("keydown", handleKeyDown);
@@ -201,6 +217,16 @@ export function createEditorControls({ gardenState, meadowScene }) {
       })
     : () => {};
 
+  const unsubscribeSound = soundscape
+    ? soundscape.subscribe((isSoundOn) => {
+        if (!soundButton) {
+          return;
+        }
+        soundButton.classList.toggle("is-active", isSoundOn);
+        soundButton.setAttribute("aria-pressed", String(isSoundOn));
+      })
+    : () => {};
+
   const unsubscribe = gardenState.subscribe((snapshot) => {
     renderControls(snapshot);
   });
@@ -210,6 +236,7 @@ export function createEditorControls({ gardenState, meadowScene }) {
     destroy() {
       unsubscribe();
       unsubscribeRain();
+      unsubscribeSound();
       window.removeEventListener("keydown", handleKeyDown);
       if (hintTimer) {
         window.clearTimeout(hintTimer);

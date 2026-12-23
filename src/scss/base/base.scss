@@ -154,13 +154,14 @@ body {
   transform: scale3d(1, 1, 1);
 }
 
-button:focus-visible,
 a:focus-visible {
   outline: 1.5px solid $focus-visible-outline;
   outline-offset: 3px;
   border-radius: 2px;
 }
 
+button:focus,
+button:focus-visible,
 input:focus,
 input:focus-visible {
   outline: none;

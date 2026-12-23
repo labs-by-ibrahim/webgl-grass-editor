@@ -39,10 +39,11 @@ function createAlphaProgram(gl, { vertex, fragment, uniforms }) {
 }
 
 export class MeadowScene {
-  constructor(canvas, gardenState) {
+  constructor(canvas, gardenState, { soundscape = null } = {}) {
     this.canvas = canvas;
     this.stage = canvas.parentElement || canvas;
     this.gardenState = gardenState;
+    this.soundscape = soundscape;
 
     const initialSize = this.measureStage();
 
@@ -329,10 +330,16 @@ export class MeadowScene {
   emitDrawParticles(u, v, stroke) {
     if (stroke.type === TOOLS.CUT) {
       this.petalPool.spawnGrassClippings(u, v, this.elapsedTime, 3);
+      if (this.soundscape) {
+        this.soundscape.playCutRustle();
+      }
       return;
     }
     const speciesId = resolveSpeciesId(stroke.species, Math.random());
     this.petalPool.spawnPetalBurst(u, v, speciesId, this.elapsedTime, 2);
+    if (this.soundscape) {
+      this.soundscape.playBloomPluck(v, speciesId);
+    }
   }
 
   scatterFlowerList(items, limit = 36) {
@@ -416,6 +423,9 @@ export class MeadowScene {
         );
         if (reason === "text") {
           this.scatterFlowerList(created, 24);
+          if (this.soundscape && created.length > 0) {
+            this.soundscape.playWordBloom(created[0].speciesId);
+          }
         }
       } else {
         const cleared = this.flowerPool.clearTextFlowers();
@@ -509,6 +519,12 @@ export class MeadowScene {
       this.gardenState.clearCutGrass();
       this.rainPool.resetCutScale();
       this.sharedUniforms.uCutScale.value = 1;
+    }
+
+    if (this.soundscape) {
+      this.soundscape.update(this.elapsedTime, {
+        rainIntensity: rainStep.intensity,
+      });
     }
 
     this.butterflyPool.update(dt, this.elapsedTime, {

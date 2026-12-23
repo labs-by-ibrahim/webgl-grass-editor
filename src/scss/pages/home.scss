@@ -201,7 +201,8 @@ $font-editorial: "Pacifico", cursive;
   border-bottom: 1.5px solid transparent;
   transition: color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
     color: #141413;
   }
 
